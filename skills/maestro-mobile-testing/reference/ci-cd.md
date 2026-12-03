@@ -13,11 +13,13 @@ Run flows in CI either on **Maestro Cloud** (hosted Android emulators and iOS si
 
 ## Lint flows first
 
-`maestro check-syntax` parses a flow without a device, so it catches unknown commands and properties in seconds, before any build or upload:
+`maestro check-syntax` parses flows without a device, so it catches unknown commands and properties in seconds, before any build or upload. It takes many files at once, follows `runFlow`/`runScript`/`addMedia` references (a missing file is an error), and exits 0 when clean, 1 on problems, 2 when a file can't be read. Add `--format json` for machine-readable findings.
 
 ```bash
-find .maestro -name '*.yaml' ! -name config.yaml -print0 | xargs -0 -n1 maestro check-syntax
+find .maestro -name '*.yaml' ! -name config.yaml -print0 | xargs -0 maestro check-syntax
 ```
+
+It doesn't evaluate `${...}`, check platform support, or range-check `speed`/`point`/`index`. `maestro cloud` rejects a bad literal value before upload; `maestro test` fails that step when it runs, even with `optional: true`.
 
 ## Tags drive CI selection
 
@@ -37,7 +39,7 @@ maestro test --exclude-tags wip .maestro/
 
 ## Maestro Cloud — CLI
 
-Requires auth: `maestro login` (interactive), `--api-key`, or the `MAESTRO_CLOUD_API_KEY` env var (the name the CLI reads). Pass `--project-id` in CI; without it the CLI prompts. Cloud applies a ~15-min soft limit per execution — split long suites.
+Requires auth: `maestro login` (interactive), `--api-key`, or the `MAESTRO_CLOUD_API_KEY` env var (the name the CLI reads). Pass `--project-id` in CI; without it the CLI prompts. Cloud applies a 20-min soft limit per flow execution — split long flows.
 
 ```bash
 maestro cloud \
@@ -49,7 +51,7 @@ maestro cloud \
   .maestro/
 ```
 
-Prefer **named** parameters (`--app-file`, `--flows`) over positional — order-independent and CI-safe. Reuse an uploaded binary with `--app-binary-id` to skip re-upload.
+Prefer **named** parameters (`--app-file`, `--flows`) over positional — order-independent and CI-safe. Reuse an uploaded binary with `--app-binary-id` to skip re-upload. `--priority low|normal|high` (default `normal`) orders the upload in your organization's queue. The CLI prints warnings Cloud returns, such as a deprecated device.
 
 ## GitHub Actions
 
@@ -103,7 +105,8 @@ jobs:
 | `env` | Vars passed to flows (secrets) |
 | `device-model` / `device-os` | e.g. `iPhone-17-Pro` / `iOS-26-2`, `pixel_6` / `android-34`. Run `maestro list-cloud-devices`. |
 | `async` | Start upload and exit immediately |
-| `name`, `timeout`, `mapping-file` | Friendly name / minutes (default 30) / dSYM-ProGuard |
+| `priority` | `low` / `normal` / `high` queue priority (default `normal`) |
+| `name`, `timeout`, `mapping-file` | Friendly name / minutes to wait for results (unset: the CLI's 60) / dSYM-ProGuard |
 | `device-locale`, `branch`, `maestro-cli-version` | Locale, branch label, pinned CLI version |
 
 > `android-api-level` and `ios-version` are **deprecated** — use `device-os` (`android-34`, `iOS-26-2`).
@@ -150,4 +153,4 @@ The container needs an emulator or device it can reach over ADB; Maestro itself 
 
 ## Self-hosted iOS (macOS runners)
 
-iOS requires macOS + Xcode and cannot run in Linux Docker. On a macOS runner, build for the simulator (`xcodebuild -destination 'generic/platform=iOS Simulator'`), boot it with `maestro start-device --platform ios --device-os iOS-26-2`, install the `.app` with `xcrun simctl install booted`, then `maestro test`. Maestro 2.6+ can shard across several simulators in parallel.
+iOS requires macOS + Xcode and cannot run in Linux Docker. On a macOS runner, build for the simulator (`xcodebuild -destination 'generic/platform=iOS Simulator'`), boot it with `maestro start-device --platform ios --device-os iOS-26-2`, install the `.app` with `xcrun simctl install booted`, then `maestro test`. To run on several simulators at once, boot them and use `--shard-split`/`--shard-all`; Maestro 2.6+ tracks each simulator's session separately.

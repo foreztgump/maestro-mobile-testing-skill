@@ -71,7 +71,7 @@ One job per subflow; tag for filtering; extract setup into `onFlowStart`. See `r
 A flow full of `optional: true` can "pass" while doing nothing. Add a meaningful `assertVisible` and inspect screenshots / `--debug-output` when a result looks too easy.
 
 ### 8. Lint before you run
-`maestro check-syntax <file>` rejects unknown commands and properties (e.g. `timeout:` on `assertVisible`) without a device. Run it on every flow you write or edit.
+`maestro check-syntax <file>...` rejects unknown commands and properties (e.g. `timeout:` on `assertVisible`) and missing `runFlow`/`runScript`/`addMedia` files, without a device. Run it on every flow you write or edit.
 
 ### 9. Budget for absent elements
 An `optional:` step or `when: visible` check whose element is absent waits about 7 s before moving on. Ten defensive popup checks cost over a minute. Check for a popup once, where it can actually appear.
@@ -81,9 +81,10 @@ An `optional:` step or `when: visible` check whose element is absent waits about
 ### iOS: `clearState` ≠ logged out
 `clearState` clears the sandbox but **not the Keychain**. Tokens in `expo-secure-store`/Keychain survive `clearState` and reinstalls.
 → Add `clearKeychain: true`, or use adaptive flows. Never assert guest-only UI right after `clearState` on iOS. (Android `clearState` fully resets.)
+On iOS 27+, `clearState` on an app with an HTTPS sign-in callback (`ASWebAuthenticationSession`) also re-verifies its associated domains, adding about 5 s.
 
 ### iOS: cold-boot XCTest error (`kAXErrorInvalidUIElement`)
-Maestro can hit this if it reads the accessibility tree before the first render completes. Maestro 2.7+ retries it internally; upgrade first. If it persists, wait for a real marker after launch instead of interacting immediately:
+Maestro can hit this if it reads the accessibility tree before the first render completes. Maestro 2.7+ recovers from it internally; upgrade first. If it persists, wait for a real marker after launch instead of interacting immediately:
 ```yaml
 - launchApp
 - extendedWaitUntil:
@@ -92,7 +93,7 @@ Maestro can hit this if it reads the accessibility tree before the first render 
 ```
 
 ### iOS: `hideKeyboard` is flaky
-iOS has no native "hide keyboard" API; Maestro scrolls to dismiss, which isn't always reliable. Newer versions verify the keyboard is gone and **fail** the step if it isn't (on Cloud first).
+iOS has no native "hide keyboard" API; Maestro scrolls to dismiss, which isn't always reliable. Maestro checks that the keyboard is gone and **fails** the step with `Couldn't hide the keyboard` if it isn't.
 → Submit with the keyboard's own key, or tap a non-interactive element:
 ```yaml
 - pressKey: Enter
@@ -137,8 +138,8 @@ No backend on `localhost` → silent query failures → infinite spinners. Start
 
 | Error / symptom | Cause | Fix |
 |-----------------|-------|-----|
-| `Unable to locate Java Runtime` | Java not on PATH | Install Java 17/21, set `JAVA_HOME` |
-| Maestro behaves oddly | Unsupported Java version | Use Java 17 or 21 (manage via jenv/sdkman) |
+| `Unable to locate Java Runtime` | Java not on PATH | Install Java 17 or newer, set `JAVA_HOME` |
+| `Java 17 or higher is required` | An older Java comes first | Point `JAVA_HOME` at Java 17+ (manage via jenv/sdkman) |
 | `Element not found` right after a tap | Native alert blocking | `tapOn: { text: "OK", optional: true }` |
 | App won't launch / "not installed" | Wrong `appId` | `adb shell pm list packages` (Android) / `xcrun simctl listapps booted` (iOS) |
 | OTP digits don't enter | Auto-focus steals cursor | Tap each `otp-input-N` before typing |
@@ -152,8 +153,10 @@ No backend on `localhost` → silent query failures → infinite spinners. Start
 | Flow fails on a script error despite `optional`/`retry` | JS errors bypass both | Don't `throw` for "not ready"; poll with `repeat` and assert at the end (`reference/javascript.md`) |
 | Inline `${...}` step "completes" but sets nothing | A `$` inside the expression | Move the logic to a `.js` file |
 | Spinners / empty screens | No API server | Start a mock backend first |
+| Flow fails with the app's crash reason (e.g. `EXC_BREAKPOINT (SIGTRAP)`) | The app crashed during the flow; Maestro reports the crash over the failing step | Read the crash report in the test output dir |
+| `Invalid speed value` / `Invalid point value` / `Invalid index value` | Out-of-range or non-numeric value, often from a `${...}` variable | Fix the value; `optional: true` does not absorb it |
 | Permission dialog blocks (Android) | Dialog not handled | `launchApp.permissions` or optional taps |
-| `Unable to clear state` (physical Android) | Oppo/Realme quirk | Disable "Verify apps over USB" |
+| `clearState` fails (physical Android) | Oppo/Realme quirk | Disable "Verify apps over USB" |
 | `inputText` drops characters (Android) | Unicode on a pre-2.7 CLI | Upgrade / seed via API |
 | WebView elements not found (Android) | Native a11y gap | `androidWebViewHierarchy: devtools` |
 | `hideKeyboard` doesn't dismiss / fails (iOS) | No native API | `pressKey: Enter` or tap a non-interactive element |

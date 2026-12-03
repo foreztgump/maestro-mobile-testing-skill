@@ -73,7 +73,7 @@ Launches the app; stops it first by default.
 - eraseText: 100              # longer fields need an explicit count
 - setClipboard: "pasted value"
 - pasteText                   # pastes Maestro's clipboard (setClipboard / copyTextFrom)
-- pressKey: Enter             # Enter, Backspace, Home, Lock, VolumeUp, …
+- pressKey: Enter             # Enter, Backspace, Home, Lock, Tab, "Volume Up", … (case-insensitive)
 - back                        # system back (Android); on iOS, navigate via UI
 ```
 
@@ -94,7 +94,7 @@ Launches the app; stops it first by default.
       id: "footer_cta"
     direction: DOWN            # default DOWN
     timeout: 20000             # default 20000 ms
-    speed: 40                  # 0-100; out-of-range values fail the flow
+    speed: 40                  # 0-100; out of range fails the step, even if optional
     visibilityPercentage: 100  # how much of the element must show
     centerElement: true        # default false
 - hideKeyboard                 # flaky on iOS — see reference/patterns.md
@@ -210,6 +210,7 @@ Compares the screen (or one element) to a committed reference image. Capture the
 
 - Crop to the element under test. Full-screen baselines break on clocks, battery icons, and carousel state.
 - Keep one baseline per device model and OS. Pixel output differs across them.
+- On a mismatch, the diff image goes into the run's artifacts (`assert-screenshot/` in the test output dir), not beside the baseline.
 
 ## AI-powered commands
 

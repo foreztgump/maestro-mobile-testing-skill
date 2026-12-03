@@ -4,9 +4,9 @@ description: "Maestro (maestro.dev) UI testing for mobile and web apps. Use for 
 license: MIT
 compatibility: Requires the Maestro CLI (Java 17+) and a device, emulator, simulator, or Maestro Cloud to run flows.
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
   maestro_docs: https://docs.maestro.dev/
-  verified_against: "Maestro CLI 2.11.0 (2026-10)"
+  verified_against: "Maestro CLI 2.13.0 (2026-12)"
 ---
 
 # Maestro Mobile & Web UI Testing
@@ -80,7 +80,7 @@ Scripts can't sleep, and a script `throw` fails the flow even inside `retry:` or
       true: ${!output.done}
     times: 10                            # bound: ~10 checks
     commands:
-      - extendedWaitUntil:               # the delay: its timeout + ~2 s per pass
+      - extendedWaitUntil:               # the delay: a bit over its timeout per pass
           visible: "__never_present__"
           timeout: 1000
           optional: true

@@ -97,7 +97,7 @@ The single-command alternative is `optional: true` (the step may fail without fa
 
 ## Retry
 
-Wrap a fragile sequence so the whole block re-runs on failure. `maxRetries` is capped at 3 and attempts run back to back with no delay. Only Maestro failures (element not found, false assertion) trigger a retry; a JS error in a script fails immediately. To wait on a backend or inbox, use the polling loop in `reference/javascript.md`, not `retry`.
+Wrap a fragile sequence so the whole block re-runs on failure. `maxRetries` defaults to 1, is capped at 3, and attempts run back to back with no delay. Only Maestro failures (element not found, false assertion) trigger a retry; a JS error in a script fails immediately. To wait on a backend or inbox, use the polling loop in `reference/javascript.md`, not `retry`.
 
 ```yaml
 - retry:
@@ -166,7 +166,7 @@ Inside the subflow, read args with `${USERNAME}`. Without a `flows:` key, `maest
 
 ## `config.yaml` (workspace)
 
-Place at project root or inside `.maestro/`.
+Maestro reads `config.yaml` (or `config.yml`) from the root of the folder you pass to `maestro test`, so `maestro test .maestro/` reads `.maestro/config.yaml`. Point elsewhere with `--config <file>`.
 
 ```yaml
 # Discovery (glob). `*` = root only; `**` = recursive; `!` excludes (Maestro 2.9+).
@@ -196,8 +196,8 @@ notifications:
   email:
     enabled: true
     recipients: [qa@example.com]
-  slack:
-    endpoint: https://hooks.slack.com/services/XXX
+    onSuccess: false            # default: failures only
+# Slack: connect it in the Maestro Cloud dashboard (Settings > Connect Slack)
 
 # Platform tuning (disableAnimations is Cloud-only)
 platform:

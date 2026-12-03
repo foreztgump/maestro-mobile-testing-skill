@@ -95,7 +95,7 @@ Target an element by its relationship to a stable anchor. **Idiomatic replacemen
 |----------|---------|
 | `above` / `below` | Anchored vertically (screen bounds) |
 | `leftOf` / `rightOf` | Anchored horizontally (screen bounds) |
-| `childOf` | Direct child of the referenced parent |
+| `childOf` | Inside the referenced parent, at any depth (the docs say "direct child"; Maestro 2.13 searches all descendants) |
 | `containsChild` | Element has a direct child matching the reference |
 | `containsDescendants` | Element contains all listed descendants at any depth |
 

@@ -10,7 +10,7 @@
 - [Debugging scripts](#debugging-scripts)
 - [Conditions in JS](#conditions-in-js)
 
-Maestro embeds a JavaScript engine (GraalJS) for dynamic values, conditions, data generation, and HTTP calls. It is **synchronous** — there is no event loop.
+Maestro embeds a JavaScript engine (GraalJS) for dynamic values, conditions, data generation, and HTTP calls. It is **synchronous** — there is no event loop. GraalJS is the only engine: Maestro rejects `jsEngine: rhino` (Rhino was removed in 2.6).
 
 ## Hard runtime constraints
 
@@ -37,10 +37,10 @@ To wait for something that isn't ready yet (mail, a backend job), have the scrip
 - repeat:
     while:
       true: ${output.OTP_CODE == ''}
-    times: 10                            # the bound: ~10 checks
+    times: 10                            # the bound: at most 10 checks
     commands:
       - extendedWaitUntil:               # no sleep exists; an optional wait for an absent
-          visible: "__never_present__"   # element is the delay (its timeout + ~2 s per pass)
+          visible: "__never_present__"   # element is the delay (a bit over its timeout per pass)
           timeout: 1000
           optional: true
       - runScript: scripts/fetch-otp.js
@@ -165,7 +165,7 @@ http.post('https://api.example.com/upload', {
 });
 ```
 
-**`response` object:** `ok` (Boolean, 200–299), `status` (Number), `body` (String), `headers` (Object, multi-values comma-joined). Parse JSON bodies with the global `json(res.body)`.
+**`response` object:** `ok` (Boolean, 200–299), `status` (Number), `body` (String), `headers` (Object, lower-case keys, multi-values comma-joined). Parse JSON bodies with the global `json(res.body)`.
 
 **Common use:** seed data via API before driving the UI — faster and more deterministic than clicking through setup.
 

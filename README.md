@@ -2,7 +2,7 @@
 
 An agent skill for writing, running, and debugging **[Maestro](https://maestro.dev/)** UI tests across React Native/Expo, Flutter, native iOS (SwiftUI/UIKit), native Android (Compose/Views), and web.
 
-It encodes current Maestro practice, verified against Maestro CLI 2.11.0 (October 2026). SKILL.md is a short entry point. The agent loads a reference file only when the task needs it.
+It encodes current Maestro practice, verified against Maestro CLI 2.13.0 (December 2026). SKILL.md is a short entry point. The agent loads a reference file only when the task needs it.
 
 ## Install
 
@@ -70,7 +70,7 @@ scripts/lint-flows.py                    # maestro check-syntax on every templat
 claude plugin validate --strict .        # plugin and marketplace manifests
 ```
 
-`scripts/lint-flows.py` treats a ```` ```yaml ```` block as a flow when it has a `---` separator or starts with a command list item. Config and CI snippets are skipped. Set `MAESTRO_BIN` to test against a specific CLI build.
+`scripts/lint-flows.py` treats a ```` ```yaml ```` block as a flow when it has a `---` separator or starts with a command list item. Config and CI snippets are skipped. Snippets name example files (`runFlow: subflows/login.yaml`) that don't exist, so the script creates a stub for each one before checking. Templates are checked in place with no stubs. It needs Maestro CLI 2.13.0 or later. Set `MAESTRO_BIN` to test against a specific CLI build.
 
 Behavioral evals live in `evals/`. They compare agent output with and without the skill, and each run costs model usage:
 
