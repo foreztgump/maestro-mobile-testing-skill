@@ -15,7 +15,7 @@ jobs:
     name: Maestro check-syntax
     runs-on: ubuntu-latest
     env:
-      MAESTRO_VERSION: "2.11.0"
+      MAESTRO_VERSION: "2.13.0"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
