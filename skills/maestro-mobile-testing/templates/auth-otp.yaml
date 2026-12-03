@@ -34,7 +34,7 @@ env:
       id: "otp-screen"
     timeout: 10000
 
-# --- poll the inbox: up to 10 more checks, ~3 s apart (each wait costs its timeout + ~2 s) ---
+# --- poll the inbox: up to 10 more checks (each wait costs a bit over its timeout) ---
 - runScript: scripts/fetch-otp.js
 - repeat:
     while:

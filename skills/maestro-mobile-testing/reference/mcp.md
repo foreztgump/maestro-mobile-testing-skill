@@ -56,7 +56,7 @@ After upgrading the CLI, reload the MCP connection in your agent (e.g. Claude Co
 
 ## Tools
 
-These are the 10 tools of Maestro 2.11. The pre-2.5 tools (`tap_on`, `input_text`, `run_flow`, `check_flow_syntax`, `inspect_view_hierarchy`, `query_docs`, …) are gone; `run` and `inspect_screen` replace them. To validate YAML without a device, shell out to `maestro check-syntax <file>`.
+Maestro 2.13 has these 10 tools. The pre-2.5 tools (`tap_on`, `input_text`, `run_flow`, `check_flow_syntax`, `inspect_view_hierarchy`, `query_docs`, …) are gone; `run` and `inspect_screen` replace them. To validate YAML without a device, shell out to `maestro check-syntax <file>`.
 
 | Tool | Use |
 |------|-----|
@@ -66,8 +66,8 @@ These are the 10 tools of Maestro 2.11. The pre-2.5 tools (`tap_on`, `input_text
 | `run` | Execute flows. Exactly one of `{ yaml }` (inline, best for exploration), `{ files }`, or `{ dir, include_tags, exclude_tags }`. Validates syntax. |
 | `cheat_sheet` | Returns Maestro command/syntax cheat sheet — call before authoring unfamiliar commands |
 | `list_cloud_devices` | Valid `{ device_model, device_os }` pairs for Cloud (pass OS verbatim, e.g. `iOS-17-5`) |
-| `run_on_cloud` | Submit a flow/folder to Maestro Cloud; returns `upload_id`, `project_id`, dashboard URL |
-| `get_cloud_run_status` | Poll a Cloud upload every ~60s until terminal (`SUCCESS`/`ERROR`/`CANCELED`/`WARNING`) |
+| `run_on_cloud` | Submit a flow/folder to Maestro Cloud; optional `priority` (`low`/`normal`/`high`). Returns `upload_id`, `project_id`, dashboard URL, and any `warnings` (e.g. a deprecated device) |
+| `get_cloud_run_status` | One status check per call. Call it about once a minute until the status is terminal (`SUCCESS`, `ERROR`, `CANCELED`, `WARNING`, `STOPPED`) |
 | `describe_cloud_run` | One Cloud run by `run_id`: status, failure reason, device, timing, and artifact links — use it to triage a failed flow |
 | `open_maestro_viewer` | Returns the Viewer URL (embeds the device in the agent/browser) |
 

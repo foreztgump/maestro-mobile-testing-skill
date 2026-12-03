@@ -48,7 +48,7 @@ if (found.messages.length > 0) {
 - runScript: scripts/clear-inbox.js          # DELETE /api/v1/search?query=to:<EMAIL>
 - tapOn: { id: "send-code-button" }
 - runScript: scripts/fetch-otp.js
-- repeat:                                    # ~10 checks, ~3 s apart
+- repeat:                                    # up to 10 checks
     while:
       true: ${output.OTP_CODE == ''}
     times: 10
